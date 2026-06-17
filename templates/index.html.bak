@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head<meta http-equiv="refresh" content="15">a>
+  <title>SportsMatrix</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { background:#111; color:#eee; font-family:Arial,sans-serif; padding:20px; }
+    .card { background:#1b1b1b; padding:16px; border-radius:12px; margin-bottom:16px; }
+    img { image-rendering: pixelated; width:256px; height:128px; border:1px solid #444; }
+    button { padding:10px 14px; margin:6px 4px 0 0; }
+    input[type=range] { width:100%; }
+  </style>
+</head>
+<body>
+  <h1>SportsMatrix</h1>
+
+  <div class="card">
+  {% if status == "active" %}
+    Status: <strong style="color:#4ade80;">● Running</strong>
+  {% elif status == "inactive" %}
+    Status: <strong style="color:#f87171;">● Stopped</strong>
+  {% else %}
+    Status: <strong style="color:#facc15;">● {{ status }}</strong>
+  {% endif %}
+ </div>
+
+  <form method="post" class="card">
+    <h2>Sport</h2>
+    {% for key, label in sports.items() %}
+      <label>
+        <input type="radio" name="sport" value="{{ key }}" {% if settings.league == key %}checked{% endif %}>
+        {{ label }}
+      </label><br>
+    {% endfor %}
+
+    <h2>Brightness</h2>
+    <input type="range" name="brightness" min="1" max="100" value="{{ settings.brightness }}">
+    <p>{{ settings.brightness }}%</p>
+
+    <button type="submit">Save & Restart</button>
+  </form>
+
+  <div class="card">
+    <h2>Current Display</h2>
+    <img src="/preview.png?x={{ range(1,999999)|random }}">
+  </div>
+
+  <form method="post" action="/refresh">
+    <button>Refresh Now</button>
+  </form>
+
+  <form method="post" action="/restart">
+    <button>Restart Service</button>
+  </form>
+<form method="post" action="/test-pattern">
+  <button>Show Test Pattern</button>
+</form>
+<script>
+setInterval(() => {
+  const img = document.querySelector("img");
+  if (img) {
+    img.src = "/preview.png?x=" + Date.now();
+  }
+}, 15000);
+</script>
+</body>
+</html>

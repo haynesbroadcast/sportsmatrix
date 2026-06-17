@@ -1,0 +1,213 @@
+<!doctype html>
+<html>
+<head>
+  <title>SportsMatrix</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      background: #0b0f14;
+      color: #e5e7eb;
+      font-family: Arial, sans-serif;
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 30px;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .card {
+      background: #151b23;
+      border: 1px solid #263241;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+
+    .status {
+      font-size: 18px;
+    }
+
+    .muted {
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
+    .preview {
+      display: block;
+      width: 100%;
+      max-width: 384px;
+      height: auto;
+      aspect-ratio: 2 / 1;
+      image-rendering: pixelated;
+      border: 1px solid #3b4656;
+      border-radius: 8px;
+      background: #000;
+      margin-top: 10px;
+    }
+
+    .sports-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sports-grid input {
+      display: none;
+    }
+
+    .sport-btn {
+      display: block;
+      padding: 12px;
+      text-align: center;
+      border-radius: 10px;
+      background: #374151;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      transition: background .2s;
+    }
+
+    .sports-grid input:checked + .sport-btn {
+      background: #2563eb;
+    }
+
+    input[type=range] {
+      width: 100%;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .secondary {
+      background: #374151;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>SportsMatrix</h1>
+
+    <div class="card status">
+      {% if status == "active" %}
+        <strong style="color:#4ade80;">● Running</strong>
+      {% elif status == "inactive" %}
+        <strong style="color:#f87171;">● Stopped</strong>
+      {% else %}
+        <strong style="color:#facc15;">● {{ status }}</strong>
+      {% endif %}
+      <div class="muted">LED scoreboard service</div>
+    </div>
+
+    <div class="card">
+      <h2>Current Display</h2>
+      <img class="preview"
+           src="/preview.png?x={{ range(1,999999)|random }}">
+      <p class="muted">
+        Preview refreshes automatically every 15 seconds.
+      </p>
+    </div>
+
+    <form method="post" class="card">
+      <h2>Sport</h2>
+
+      <div class="sports-grid">
+        {% for key, label in sports.items() %}
+        <div>
+          <input
+            type="radio"
+            id="{{ key }}"
+            name="sport"
+            value="{{ key }}"
+            {% if settings.league == key %}checked{% endif %}
+          >
+          <label class="sport-btn" for="{{ key }}">
+            {{ label }}
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+
+      <h2>Brightness</h2>
+
+      <input
+        type="range"
+        name="brightness"
+        min="1"
+        max="100"
+        value="{{ settings.brightness }}"
+      >
+
+      <p>
+        <strong>{{ settings.brightness }}%</strong>
+      </p>
+
+      <button type="submit">
+        Save & Restart
+      </button>
+    </form>
+
+    <div class="card buttons">
+
+      <form method="post" action="/refresh">
+        <button class="secondary">
+          Refresh Now
+        </button>
+      </form>
+
+      <form method="post" action="/restart">
+        <button class="secondary">
+          Restart Service
+        </button>
+      </form>
+
+      <form method="post" action="/test-pattern">
+        <button class="secondary">
+          Test Pattern
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <script>
+    setInterval(() => {
+      const img = document.querySelector(".preview");
+      if (img) {
+        img.src = "/preview.png?x=" + Date.now();
+      }
+    }, 15000);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "league": "worldcup",
+  "favorite_team": "USA",
+  "timezone": "America/Los_Angeles",
+  "brightness": 48,
+  "refresh_seconds": 60,
+  "final_hold_minutes": 15,
+  "next_day_countdown_start_hour": 7,
+  "display": {
+    "rows": 32,
+    "cols": 64,
+    "gpio_mapping": "adafruit-hat",
+    "slowdown_gpio": 2
+  }
+}

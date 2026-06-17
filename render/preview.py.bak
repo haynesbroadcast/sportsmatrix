@@ -1,0 +1,106 @@
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from PIL import Image, ImageDraw, ImageFont
+
+
+W, H = 64, 32
+
+
+def font():
+    return ImageFont.load_default()
+
+
+def load_asset(path, size=(16, 10)):
+    p = Path(path)
+    if not p.exists():
+        return None
+    img = Image.open(p).convert("RGB")
+    return img.resize(size)
+
+
+def status_text(game, mode, settings):
+    tz = ZoneInfo(settings.get("timezone", "America/Los_Angeles"))
+    now = datetime.now(tz)
+    start = game.start_time.astimezone(tz)
+
+    if game.status == "in":
+        return (game.detail or "LIVE")[:5]
+
+    if game.status == "post":
+        return "FT"
+
+    if mode == "next_day_wait":
+        return "NEXT"
+
+    delta = start - now
+    mins = int(delta.total_seconds() // 60)
+
+    if mins < 0:
+        return "SOON"
+    if mins < 60:
+        return f"{mins}m"
+    if mins < 24 * 60:
+        return f"{mins//60}h"
+    return start.strftime("%a")
+
+
+def score_or_dash(score):
+    return "-" if score is None else str(score)
+
+
+def render_game(game, mode, settings, output_path):
+    img = Image.new("RGB", (W, H), "black")
+    d = ImageDraw.Draw(img)
+    f = font()
+
+    away_asset = load_asset(game.away.asset_path)
+    home_asset = load_asset(game.home.asset_path)
+
+    if away_asset:
+        img.paste(away_asset, (1, 2))
+    else:
+        d.rectangle([1, 2, 16, 11], outline=(255, 255, 255))
+
+    if home_asset:
+        img.paste(home_asset, (47, 2))
+    else:
+        d.rectangle([47, 2, 62, 11], outline=(255, 255, 255))
+
+    center = status_text(game, mode, settings)
+
+    # Top line: flag score status score flag
+    d.text((20, 3), score_or_dash(game.away.score), fill=(255, 255, 255), font=f)
+    d.text((29, 3), center, fill=(255, 220, 0), font=f)
+    d.text((42, 3), score_or_dash(game.home.score), fill=(255, 255, 255), font=f)
+
+    # Team abbreviations
+    d.text((2, 16), game.away.abbr[:3], fill=(255, 255, 255), font=f)
+    d.text((48, 16), game.home.abbr[:3], fill=(255, 255, 255), font=f)
+
+    # Bottom line
+    bottom = game.group or game.league.upper()
+    if mode == "countdown":
+        bottom = game.start_time.astimezone(ZoneInfo(settings.get("timezone"))).strftime("%-I:%M%p").lower()
+    elif mode == "next_day_wait":
+        bottom = game.start_time.astimezone(ZoneInfo(settings.get("timezone"))).strftime("%a %-I:%M%p").lower()
+
+    d.text((18, 24), bottom[:9], fill=(0, 180, 255), font=f)
+
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    img.save(output_path)
+    return output_path
+
+
+def render_test_pattern(output_path):
+    img = Image.new("RGB", (W, H), "black")
+    d = ImageDraw.Draw(img)
+    colors = [(255,0,0),(0,255,0),(0,0,255),(255,255,255)]
+    for i, c in enumerate(colors):
+        d.rectangle([i*16, 0, i*16+15, 31], fill=c)
+    d.rectangle([0,0,63,31], outline=(255,255,255))
+    d.line([0,0,63,31], fill=(255,255,0))
+    d.line([63,0,0,31], fill=(255,255,0))
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    img.save(output_path)
+    return output_path
