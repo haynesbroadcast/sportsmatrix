@@ -4,3 +4,4 @@ __pycache__/
 output/
 logs/
 rpi-rgb-led-matrix/
+*.png
