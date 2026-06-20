@@ -1,8 +1,8 @@
 {
-  "league": "worldcup",
-  "favorite_team": "USA",
+  "league": "mlb",
+  "favorite_team": "",
   "timezone": "America/Los_Angeles",
-  "brightness": 48,
+  "brightness": 20,
   "refresh_seconds": 60,
   "final_hold_minutes": 15,
   "next_day_countdown_start_hour": 7,

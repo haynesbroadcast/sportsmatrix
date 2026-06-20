@@ -44,7 +44,15 @@ def choose_featured_game(games, settings):
         return recent_final[-1], "final_hold"
 
     upcoming = [g for g in games if g.status == "pre" and g.start_time.astimezone(tz) >= now - timedelta(minutes=15)]
-    fav_upcoming = [g for g in upcoming if favorite and g.includes_team(favorite)]
+    # Only prioritize a favorite upcoming game if it is reasonably soon.
+    # Otherwise, show the next chronological match.
+    fav_upcoming = [
+        g for g in upcoming
+        if favorite
+        and g.includes_team(favorite)
+        and g.start_time.astimezone(tz) - now <= timedelta(hours=6)
+    ]
+
     if fav_upcoming:
         game = fav_upcoming[0]
     elif upcoming:

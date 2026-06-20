@@ -11,7 +11,7 @@ PREVIEW_PATH = Path("output/featured_preview.png")
 SPORTS = {
     "worldcup": "World Cup",
     "nfl": "NFL (Coming Soon)",
-    "mlb": "MLB (Coming Soon)",
+    "mlb": "MLB",
     "nba": "NBA (Coming Soon)",
     "nhl": "NHL (Coming Soon)",
 }
@@ -22,9 +22,10 @@ def load_settings():
 def save_settings(settings):
     SETTINGS_PATH.write_text(json.dumps(settings, indent=2))
 
-def service_status():
+def service_status(league="worldcup"):
+    service = "mlb-scoreboard" if league == "mlb" else "sportsmatrix"
     result = subprocess.run(
-        ["systemctl", "is-active", "sportsmatrix"],
+        ["systemctl", "is-active", service],
         capture_output=True,
         text=True
     )
@@ -53,7 +54,8 @@ def index():
         "index.html",
         settings=settings,
         sports=SPORTS,
-        status=service_status(),
+        status=service_status(settings.get("league", "worldcup")),
+        current_league=settings.get("league", "worldcup"),
     )
 
 @app.route("/preview.png")

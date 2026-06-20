@@ -19,8 +19,9 @@ def fetch_games(league: str):
     if league == "worldcup":
         from datetime import timedelta
         now = datetime.now(timezone.utc)
+        start = now - timedelta(days=1)
         end = now + timedelta(days=8)
-        params["dates"] = f"{now.strftime('%Y%m%d')}-{end.strftime('%Y%m%d')}"
+        params["dates"] = f"{start.strftime('%Y%m%d')}-{end.strftime('%Y%m%d')}"
 
     response = requests.get(ENDPOINTS[league], params=params, timeout=15)
     response.raise_for_status()

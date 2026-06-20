@@ -131,8 +131,14 @@
 
     <div class="card">
       <h2>Current Display</h2>
+      {% if current_league == "mlb" %}
+      <div class="preview" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:20px;">
+        MLB physical display active
+      </div>
+      {% else %}
       <img class="preview"
            src="/preview.png?x={{ range(1,999999)|random }}">
+      {% endif %}
       <p class="muted">
         Preview refreshes automatically every 15 seconds.
       </p>
