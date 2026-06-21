@@ -2,7 +2,7 @@
   "league": "mlb",
   "favorite_team": "",
   "timezone": "America/Los_Angeles",
-  "brightness": 20,
+  "brightness": 50,
   "refresh_seconds": 60,
   "final_hold_minutes": 15,
   "next_day_countdown_start_hour": 7,

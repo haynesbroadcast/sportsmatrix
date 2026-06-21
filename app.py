@@ -2,9 +2,10 @@ import argparse
 import json
 from pathlib import Path
 
-from plugins.espn import fetch_games
+from plugins.espn import fetch_games, fetch_golf_leaderboard
 from selector import choose_featured_game
 from render.preview import render_game, render_test_pattern
+from render.golf import render_golf
 
 
 SETTINGS_PATH = Path("config/settings.json")
@@ -28,7 +29,16 @@ def main():
         print(f"Created {path}")
         return
 
+    path = "output/featured_preview.png"
     league = settings.get("league", "worldcup")
+
+    if league == "golf":
+        board = fetch_golf_leaderboard()
+        render_golf(board, settings, path)
+        print(f"Created {path}")
+        print(f"{board.get('title', 'GOLF')} | golf")
+        return
+
     games = fetch_games(league)
     game, mode = choose_featured_game(games, settings)
 
@@ -36,13 +46,9 @@ def main():
         print("No game found.")
         return
 
-    if args.preview:
-        path = "output/featured_preview.png"
-        render_game(game, mode, settings, path)
-        print(f"Created {path}")
-        print(f"{game.away.abbr} {game.away.score} vs {game.home.abbr} {game.home.score} | {game.detail} | mode={mode}")
-    else:
-        print(f"{game.away.abbr} {game.away.score} vs {game.home.abbr} {game.home.score} | {game.detail} | mode={mode}")
+    render_game(game, mode, settings, path)
+    print(f"Created {path}")
+    print(f"{game.away.abbr} {game.away.score} vs {game.home.abbr} {game.home.score} | {game.detail} | mode={mode}")
 
 
 if __name__ == "__main__":

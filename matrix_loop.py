@@ -5,9 +5,10 @@ from pathlib import Path
 from PIL import Image
 from rgbmatrix import RGBMatrix, RGBMatrixOptions
 
-from plugins.espn import fetch_games
+from plugins.espn import fetch_games, fetch_golf_leaderboard
 from selector import choose_featured_game
 from render.preview import render_game
+from render.golf import render_golf
 
 
 SETTINGS_PATH = Path("config/settings.json")
@@ -71,28 +72,37 @@ def main():
         try:
             settings = load_settings()
             league = settings.get("league", "worldcup")
-            games = fetch_games(league)
-            game, mode = choose_featured_game(games, settings)
 
-            if not game:
-                print("No game found.")
-            else:
-                render_game(game, mode, settings, IMAGE_PATH)
+            if league == "golf":
+                board = fetch_golf_leaderboard()
+                render_golf(board, settings, IMAGE_PATH)
                 image = Image.open(IMAGE_PATH).convert("RGB").resize((64, 32))
                 matrix.SetImage(image)
+                print(f"{board.get('title', 'GOLF')} | golf")
+                sleep_for = 60
+            else:
+                games = fetch_games(league)
+                game, mode = choose_featured_game(games, settings)
 
-                print(
-                    f"{game.away.abbr} {game.away.score} vs "
-                    f"{game.home.abbr} {game.home.score} | "
-                    f"{game.detail} | mode={mode}"
-                )
+                if not game:
+                    print("No game found.")
+                else:
+                    render_game(game, mode, settings, IMAGE_PATH)
+                    image = Image.open(IMAGE_PATH).convert("RGB").resize((64, 32))
+                    matrix.SetImage(image)
 
-                if game.status == "in":
-                    sleep_for = 15
-                elif mode == "countdown":
-                    sleep_for = 30
-                elif mode == "next_day_wait":
-                    sleep_for = 300
+                    print(
+                        f"{game.away.abbr} {game.away.score} vs "
+                        f"{game.home.abbr} {game.home.score} | "
+                        f"{game.detail} | mode={mode}"
+                    )
+
+                    if game.status == "in":
+                        sleep_for = 15
+                    elif mode == "countdown":
+                        sleep_for = 30
+                    elif mode == "next_day_wait":
+                        sleep_for = 300
 
         except Exception as e:
             print(f"ERROR: {e}")

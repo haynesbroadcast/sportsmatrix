@@ -101,3 +101,48 @@ def parse_games(payload, league):
         ))
 
     return games
+
+def fetch_golf_leaderboard():
+    url = "https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard"
+    data = requests.get(url, timeout=15).json()
+    if not data.get("events"):
+        return {"title": "GOLF", "players": []}
+
+    event = data["events"][0]
+    comp = event.get("competitions", [{}])[0]
+    players = []
+
+    for c in comp.get("competitors", [])[:16]:
+        athlete = c.get("athlete", {})
+        name = athlete.get("shortName") or athlete.get("displayName") or "Player"
+
+        # Use last name only on the LED board
+        if "." in name:
+            name = name.split(".", 1)[1].strip()
+        elif " " in name:
+            name = name.split()[-1]
+        score = c.get("score", "E")
+
+        thru = ""
+        lines = c.get("linescores", [])
+        if lines:
+            latest = lines[-1]
+            holes = latest.get("linescores", [])
+            if holes:
+                thru = str(len(holes))
+            else:
+                thru = latest.get("displayValue", "")
+
+        if not thru:
+            thru = "--"
+
+        players.append({
+            "name": name.upper(),
+            "score": score,
+            "thru": thru,
+        })
+
+    return {
+        "title": event.get("shortName") or event.get("name") or "GOLF",
+        "players": players,
+    }

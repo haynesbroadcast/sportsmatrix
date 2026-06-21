@@ -12,6 +12,7 @@ SPORTS = {
     "worldcup": "World Cup",
     "nfl": "NFL (Coming Soon)",
     "mlb": "MLB",
+    "golf": "Golf",
     "nba": "NBA (Coming Soon)",
     "nhl": "NHL (Coming Soon)",
 }
